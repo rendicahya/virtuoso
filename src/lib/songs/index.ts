@@ -23,6 +23,7 @@ import mapleLeafRag from './mapleLeafRag.ts';
 import sonataK545 from './sonataK545.ts';
 import brahmsLullaby from './brahmsLullaby.ts';
 import mountainKing from './mountainKing.ts';
+import apaArtinyaCinta from './apaArtinyaCinta.ts';
 
 /** Built-in setlist, roughly ordered from gentlest to most demanding. */
 export const BUILTIN_SONGS: Song[] = [
@@ -39,6 +40,7 @@ export const BUILTIN_SONGS: Song[] = [
   clairDeLune,
   canonInD,
   cityLights85,
+  apaArtinyaCinta,
   minuetInG,
   nocturneOp9No2,
   furElise,

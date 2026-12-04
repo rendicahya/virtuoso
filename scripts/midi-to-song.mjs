@@ -13,6 +13,9 @@ const { Midi } = tonejsMidi;
  * skip: melody-track notes (in source beats) that belong to the accompaniment, e.g. inner-voice figuration.
  * play: [from, to) source-beat sections played back to back, for repeats and cuts.
  * timing: 'seconds' keeps the MIDI's tempo changes (beats are measured at `bpm` from real time).
+ * parts: instead of one melodyTrack, [{ track, from, to, melody }] source-beat spans stitched into the melody,
+ *   e.g. a piano intro, the vocal line, then an instrumental solo.
+ * accompTracks: only these tracks become accompaniment (leaves out drums, pads and strings of a band MIDI).
  */
 const SONGS = [
   { id: 'entertainer', file: 'entertainer.mid', melodyTrack: 0, melody: 'all', play: [[0, 168]] },
@@ -33,6 +36,21 @@ const SONGS = [
   { id: 'sonataK545', file: 'k545.mid', melodyTrack: 0, melody: 'all' },
   { id: 'brahmsLullaby', file: 'lullaby.mid', melodyTrack: 0, melody: 'all', play: [[0, 48], [0, 48]] },
   { id: 'mountainKing', file: 'mountainking.mid', melodyTrack: 0, melody: 'all', timing: 'seconds', bpm: 138 },
+  // Band arrangement: piano (0), bass (1), vocal line (3), bridge e-piano (17); drums, pads and strings left out.
+  {
+    id: 'apaArtinyaCinta',
+    file: 'apaartinyacinta.mid',
+    parts: [
+      { track: 0, from: 0, to: 43.5, melody: 'skyline' },
+      { track: 3, from: 43.5, to: 234.5 },
+      { track: 17, from: 234.5, to: 299.5, melody: 'skyline' },
+      { track: 3, from: 299.5, to: 372 },
+      { track: 0, from: 372, to: 392, melody: 'skyline' },
+      { track: 3, from: 392, to: 434 },
+      { track: 0, from: 434, to: Infinity, melody: 'skyline' },
+    ],
+    accompTracks: [0, 1, 17],
+  },
 ];
 
 const r3 = (x) => Math.round(x * 1000) / 1000;
@@ -74,13 +92,24 @@ for (const song of SONGS) {
         : { beat: n.ticks / ppq, beats: n.durationTicks / ppq, midi: n.midi, vel: n.velocity },
     );
     let melodyNotes = [];
-    if (i === song.melodyTrack) {
+    if (song.parts) {
+      const taken = new Set();
+      for (const part of song.parts.filter((p) => p.track === i)) {
+        const span = notes.filter((n) => n.beat >= part.from && n.beat < part.to);
+        const picked = pickMelody(span, part.melody ?? 'all').melody;
+        melodyNotes.push(...picked);
+        picked.forEach((n) => taken.add(n));
+      }
+      if (!song.accompTracks || song.accompTracks.includes(i)) {
+        accomp.push(...place(notes.filter((n) => !taken.has(n)), sections, 0.5));
+      }
+    } else if (i === song.melodyTrack) {
       const kept = song.skip ? notes.filter((n) => !song.skip(n)) : notes;
       const picked = pickMelody(kept, song.melody);
       melodyNotes = picked.melody;
       const rest = [...picked.rest, ...notes.filter((n) => !kept.includes(n))];
       accomp.push(...place(rest, sections, song.melody === 'all' ? 0.5 : 0.45));
-    } else {
+    } else if (!song.accompTracks || song.accompTracks.includes(i)) {
       accomp.push(...place(notes, sections, 0.5));
     }
     melody.push(...place(melodyNotes, sections, 0.78));
