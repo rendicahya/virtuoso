@@ -24,17 +24,50 @@ const { Midi } = tonejsMidi;
  * A band MIDI whose melody is the vocal track, with instrumental lines (intro, riff, solo) filling the
  * stretches where nobody sings. Vocal track = the one whose onsets line up with the karaoke lyrics.
  */
-function band(id, file, bpm, vocal, fills, accompTracks, extra = {}) {
+function band(id, file, bpm, vocal, fills, accompTracks = 'auto', extra = {}) {
   const sorted = [...fills].sort((a, b) => a.from - b.from);
   const parts = [];
   let at = 0;
+  // vocalMelody: 'skyline' for a vocal written in octaves; vocalMin drops stray low notes from the vocal track.
+  const voice = (from, to) => ({
+    track: vocal,
+    from,
+    to,
+    transpose: extra.transpose,
+    melody: extra.vocalMelody,
+    min: extra.vocalMin,
+  });
   for (const f of sorted) {
-    if (f.from > at) parts.push({ track: vocal, from: at, to: f.from, transpose: extra.transpose });
+    if (f.from > at) parts.push(voice(at, f.from));
     parts.push({ melody: 'skyline', min: 55, ...f });
     at = f.to;
   }
-  if (at < Infinity) parts.push({ track: vocal, from: at, to: Infinity, transpose: extra.transpose });
-  return { id, file, timing: 'seconds', bpm, parts, accompTracks, ...extra };
+  if (at < Infinity) parts.push(voice(at, Infinity));
+  return { id, file, timing: 'seconds', bpm, parts, accompTracks, vocal, ...extra };
+}
+
+/**
+ * accompTracks 'auto': the piano-friendly parts of a band MIDI — keys, mallets, clean/acoustic guitars and bass.
+ * Leaves out drums, pads, strings, winds, distorted guitars, and any track that doubles the vocal line.
+ */
+function autoAccomp(midi, vocal) {
+  const key = (n) => `${n.ticks}:${n.midi % 12}`;
+  const vocalNotes = new Set(midi.tracks[vocal].notes.map(key));
+  const seen = new Set();
+  const picked = [];
+  midi.tracks.forEach((t, i) => {
+    if (i === vocal || !t.notes.length || t.channel === 9) return;
+    const fam = t.instrument.family;
+    const name = t.instrument.name ?? '';
+    if (!['piano', 'chromatic percussion', 'guitar', 'bass'].includes(fam)) return;
+    if (/distortion|overdriven|harmonics|feedback|timpani/.test(name)) return;
+    if (t.notes.filter((n) => vocalNotes.has(key(n))).length > t.notes.length * 0.6) return;
+    const sig = t.notes.map((n) => `${n.ticks}:${n.midi}`).join(',');
+    if (seen.has(sig)) return;
+    seen.add(sig);
+    picked.push(i);
+  });
+  return picked;
 }
 
 const SONGS = [
@@ -92,6 +125,94 @@ const SONGS = [
     { track: 7, from: 340.5, to: 374 }, // guitar solo
     { track: 4, from: 462, to: Infinity }, // guitar outro motif
   ], [0, 1, 2, 4, 6, 8]),
+  // ---- Second batch: accompaniment picked automatically (see autoAccomp). ----
+  band('pupus', 'DEWA 19/Dewa - Pupus.mid', 134, 4, [
+    { track: 12, from: 0, to: 40.4 }, // string intro
+    { track: 12, from: 360.7, to: 434.5 }, // string interlude
+    { track: 18, from: 563.8, to: Infinity }, // guitar solo outro
+  ]),
+  // The vocal is written in octaves; keep the upper line.
+  band('dan', 'SELA ON 7/SheilaOn7-Dan.mid', 120, 0, [
+    { track: 4, from: 0, to: 35 }, // guitar intro
+    { track: 4, from: 259, to: 275 }, // guitar break
+    { track: 4, from: 404, to: Infinity }, // guitar outro
+  ], 'auto', { vocalMelody: 'skyline' }),
+  band('adaApaDenganmu', 'PETERPAN/Peterpan-Ada apa denganmu.mid', 110, 3, [
+    { track: 6, from: 0, to: 40 }, // guitar riff intro
+    { track: 8, from: 105.1, to: 140 }, // guitar lead
+    { track: 8, from: 271.1, to: 307 }, // guitar lead
+    { track: 4, from: 483.6, to: Infinity }, // acoustic outro
+  ]),
+  band('kisahCintaku', 'CrIsye/Kisah cintaku Lyric.mid', 72, 7, [
+    { track: 0, from: 0, to: 20.5 }, // piano intro
+    { track: 0, from: 123, to: 136.5 }, // piano interlude
+  ]),
+  // Written an octave above the singer; bring it down to the vocal range.
+  band('manusiaBodoh', 'ADA BAND/Ada band-Manusia bodoh.mid', 120, 1, [], 'auto', { transpose: -12 }),
+  band('cintaTerakhir', 'ARI LASSO/Ari lasso-Cinta Terakhir.mid', 70, 1, [
+    { track: 3, from: 0, to: 23.3 }, // piano intro
+    { track: 6, from: 153.2, to: 179.3 }, // guitar solo
+  ]),
+  band('kenanganTerindah', 'SAMSON/Samsons-Kenangan Terindah.mid', 125, 1, [
+    { track: 4, from: 0, to: 44.5 }, // e-piano intro
+    { track: 8, from: 247, to: 292 }, // guitar solo
+    { track: 2, from: 391, to: Infinity }, // choir outro
+  ]),
+  band('terlaluCinta', 'ROSSA/Rossa-Terlalu Cinta.mid', 115, 1, [
+    { track: 5, from: 287.6, to: 331.5 }, // piano interlude
+    { track: 5, from: 453.5, to: Infinity }, // piano outro
+  ]),
+  band('matahariku', 'AGNES MONICA/Agnes monica-Matahariku.mid', 67, 4, [
+    { track: 1, from: 163, to: 193 }, // piano interlude
+  ]),
+  band('puisi', 'JIKUSTIK/Puisi-Jikustik.mid', 85, 1, [
+    { track: 4, from: 0, to: 40 }, // piano intro
+    { track: 11, from: 283, to: 338.5 }, // string interlude
+    { track: 4, from: 407, to: Infinity }, // piano outro
+  ]),
+  band('temanTapiMesra', 'RATU-ROSSA/Ratu-Teman tapi mesra.mid', 125, 3, [
+    { track: 8, from: 320.6, to: 401.1 }, // guitar solo
+    { track: 7, from: 472.8, to: Infinity }, // synth-lead outro
+  ]),
+  band('sempurna', 'ANDRA N BB/Andra n The Backbone-Sempurna.mid', 95, 0, [
+    { track: 4, from: 0, to: 20 }, // acoustic intro
+    { track: 1, from: 265.8, to: 283.5 }, // violin interlude
+    { track: 6, from: 397.8, to: Infinity }, // acoustic outro
+  ]),
+  band('sebelasJanuari', 'GIGI/Gigi-11 Januari.mid', 68, 1, [
+    { track: 4, from: 0, to: 35.5 }, // acoustic intro
+    { track: 7, from: 153.8, to: 184 }, // string interlude
+  ]),
+  band('terlaluManis', 'SLANK/Terlalu Manis-Slank.mid', 65, 1, [
+    { track: 3, from: 0, to: 36.8 }, // harmonica intro
+    { track: 3, from: 67.8, to: 87 }, // harmonica fill
+    { track: 10, from: 171.4, to: 199.7 }, // guitar solo
+  ]),
+  band('jujur', 'RADJA/Radja-Jujur.mid', 152, 5, [
+    { track: 11, from: 0, to: 104 }, // string intro
+    { track: 11, from: 345.8, to: 376 }, // string interlude
+    { track: 11, from: 617.8, to: Infinity }, // string outro
+  ]),
+  band('kauMasihKekasihku', 'NAFF/Naff-Kau masih Kekasihku.mid', 70, 1, [
+    { track: 3, from: 231.8, to: 267.8 }, // guitar solo
+  ]),
+  band('menghitungHari', 'KRISDAYANTI/Kris djayanti-Menghitung hari.mid', 62, 4, [
+    { track: 0, from: 0, to: 29.9 }, // piano intro
+    { track: 6, from: 122.3, to: 152 }, // sax interlude
+  ], [0, 3]), // track 1 doubles the piano lead
+  band('rahasiaHati', 'ELEMENT/Element-Rahasia hati.mid', 72, 4, [
+    { track: 9, from: 105.4, to: 140 }, // guitar solo
+  ]),
+  band('hapusAku', 'NIDJIE/Nidji-Hapus Aku.mid', 65, 1, [
+    { track: 9, from: 0, to: 19.8 }, // guitar intro
+    { track: 3, from: 87.5, to: 103.8 }, // synth-brass line
+    { track: 9, from: 171.5, to: 203 }, // guitar solo
+  ], 'auto', { vocalMin: 40 }),
+  band('sandaranHati', 'LETTO/Letto-Sandaran Hati.mid', 80, 1, [
+    { track: 3, from: 0, to: 20 }, // piano intro
+    { track: 5, from: 64, to: 92, min: 48 }, // guitar interlude
+    { track: 5, from: 280, to: Infinity }, // guitar outro
+  ]),
 ];
 
 const r3 = (x) => Math.round(x * 1000) / 1000;
@@ -124,6 +245,7 @@ for (const song of SONGS) {
   const ppq = midi.header.ppq;
   const toBeat = song.timing === 'seconds' ? (sec) => (sec * song.bpm) / 60 : null;
   const sections = song.play ?? [[0, Infinity]];
+  if (song.accompTracks === 'auto') song.accompTracks = autoAccomp(midi, song.vocal);
   const melody = [];
   const accomp = [];
   midi.tracks.forEach((track, i) => {
@@ -159,7 +281,9 @@ for (const song of SONGS) {
     list.sort((a, b) => a.beat - b.beat || b.midi - a.midi).map((n) => [r3(n.beat), r3(n.beats), n.midi, r3(n.vel)]);
   const out = { melody: pack(melody), accomp: pack(accomp) };
   fs.writeFileSync(new URL(`../src/lib/songs/data/${song.id}.json`, import.meta.url), JSON.stringify(out));
-  console.log(`${song.id}: ${out.melody.length} melody, ${out.accomp.length} accomp, ${r3(out.melody.at(-1)[0])} beats`);
+  console.log(
+    `${song.id}: ${out.melody.length} melody, ${out.accomp.length} accomp [${song.accompTracks ?? 'all'}], ${r3(out.melody.at(-1)[0])} beats`,
+  );
 }
 
 /** Lays the [from, to) sections end to end, scaling velocity. */
