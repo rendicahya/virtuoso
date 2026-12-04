@@ -150,3 +150,11 @@ input[type='range'] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Simple graphics: blurred-glass panels and endless animations are costly on low-end GPUs. */
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  backdrop-filter: none !important;
+  animation-iteration-count: 1 !important;
+}

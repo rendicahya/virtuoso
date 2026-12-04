@@ -20,6 +20,8 @@ function write(key: string, value: unknown): boolean {
   }
 }
 
+export type Quality = 'high' | 'low' | 'simple';
+
 export interface Settings {
   /** Note scroll speed, 1–10. */
   speed: number;
@@ -27,7 +29,8 @@ export interface Settings {
   offset: number;
   musicVol: number;
   keysVol: number;
-  effects: 'high' | 'low';
+  /** Graphics quality: 'high' = bloom, 'low' = no bloom, 'simple' = lightweight stage for slower PCs. */
+  effects: Quality;
   showPiano: boolean;
 }
 

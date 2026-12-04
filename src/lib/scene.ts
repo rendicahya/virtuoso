@@ -6,11 +6,12 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { ChartNote } from './chart.ts';
 import type { Judge } from './engine.ts';
+import type { Quality } from './storage.ts';
 
 export interface StageOptions {
   lanes: number;
   hue: number;
-  bloom: boolean;
+  quality: Quality;
   bpm: number;
   bars: number[];
 }
@@ -63,10 +64,10 @@ export class Stage {
   private firstVisible = 0;
   private heads: THREE.Mesh[] = [];
   private bodies: THREE.Mesh[] = [];
-  private headMats: THREE.MeshStandardMaterial[] = [];
+  private headMats: THREE.Material[] = [];
   private bodyMats: THREE.MeshBasicMaterial[] = [];
   private bodyHotMats: THREE.MeshBasicMaterial[] = [];
-  private missMat = new THREE.MeshStandardMaterial({ color: 0x3a3848, emissive: 0x18161f, roughness: 0.6, transparent: true, opacity: 0.55 });
+  private missMat: THREE.Material = new THREE.MeshStandardMaterial({ color: 0x3a3848, emissive: 0x18161f, roughness: 0.6, transparent: true, opacity: 0.55 });
   private missBodyMat = new THREE.MeshBasicMaterial({ color: 0x3a3848, transparent: true, opacity: 0.25, depthWrite: false });
 
   private receptors: THREE.Mesh[] = [];
@@ -92,6 +93,8 @@ export class Stage {
   private rings: { mesh: THREE.Mesh; life: number }[] = [];
   private ringCursor = 0;
 
+  /** Lightweight stage for slower PCs: no sky, stars, light beams or floor grid, flat notes, fewer sparks. */
+  private simple: boolean;
   private lastFrame = performance.now();
   private elapsed = 0;
   private energy = 0;
@@ -106,9 +109,11 @@ export class Stage {
     this.beamLevel = new Array(L).fill(0);
     this.pressed = new Array(L).fill(false);
     this.flash = new Array(L).fill(0);
+    this.simple = o.quality === 'simple';
+    const bloom = o.quality === 'high';
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, o.bloom ? 1.75 : 1.25));
+    this.renderer = new THREE.WebGLRenderer({ antialias: !this.simple, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(this.simple ? 1 : Math.min(window.devicePixelRatio, bloom ? 1.75 : 1.25));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     el.appendChild(this.renderer.domElement);
@@ -146,7 +151,8 @@ export class Stage {
           gl_FragColor = vec4(col, 1.0);
         }`,
     });
-    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), this.skyMat));
+    if (this.simple) this.scene.background = stageColor(hue, 0.6, 0.04);
+    else this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), this.skyMat));
 
     // Stars.
     const starPos = new Float32Array(1400 * 3);
@@ -162,7 +168,7 @@ export class Stage {
       starGeo,
       new THREE.PointsMaterial({ size: 0.7, map: radialTexture(), transparent: true, depthWrite: false, opacity: 0.8, fog: false, blending: THREE.AdditiveBlending }),
     );
-    this.scene.add(this.stars);
+    if (!this.simple) this.scene.add(this.stars);
 
     // Stage light beams sweeping from above.
     const beamMat = new THREE.ShaderMaterial({
@@ -183,7 +189,7 @@ export class Stage {
       b.position.set((i - 2.5) * 11, 34, -55 - (i % 2) * 8);
       b.userData.phase = i * 1.3;
       this.lightBeams.push(b);
-      this.scene.add(b);
+      if (!this.simple) this.scene.add(b);
     }
 
     // Reflective-looking stage floor grid.
@@ -206,7 +212,7 @@ export class Stage {
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.6;
-    this.scene.add(floor);
+    if (!this.simple) this.scene.add(floor);
 
     // Highway with lane separators, fading into the distance.
     const len = FAR + NEAR;
@@ -258,14 +264,20 @@ export class Stage {
     this.scene.add(hitLine);
 
     // Notes, holds, receptors and lane beams.
-    const headGeo = new RoundedBoxGeometry(this.laneW * 0.84, 0.2, 0.42, 3, 0.07);
+    const headGeo = this.simple
+      ? new THREE.BoxGeometry(this.laneW * 0.84, 0.2, 0.42)
+      : new RoundedBoxGeometry(this.laneW * 0.84, 0.2, 0.42, 3, 0.07);
     const bodyGeo = new THREE.BoxGeometry(this.laneW * 0.36, 0.06, 1);
     bodyGeo.translate(0, 0, -0.5);
     const beamGeoLane = new THREE.PlaneGeometry(this.laneW * 0.96, 14);
     beamGeoLane.translate(0, 7, 0);
     for (let i = 0; i < L; i++) {
       const c = this.laneColors[i];
-      this.headMats.push(new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.85, roughness: 0.3, metalness: 0.2 }));
+      this.headMats.push(
+        this.simple
+          ? new THREE.MeshBasicMaterial({ color: c })
+          : new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.85, roughness: 0.3, metalness: 0.2 }),
+      );
       this.bodyMats.push(new THREE.MeshBasicMaterial({ color: c.clone().multiplyScalar(0.6), transparent: true, opacity: 0.55, depthWrite: false }));
       this.bodyHotMats.push(new THREE.MeshBasicMaterial({ color: c.clone().multiplyScalar(1.8), transparent: true, opacity: 0.9, depthWrite: false }));
 
@@ -340,7 +352,9 @@ export class Stage {
       this.scene.add(mesh);
     }
 
-    if (o.bloom) {
+    if (this.simple) this.missMat = new THREE.MeshBasicMaterial({ color: 0x3a3848, transparent: true, opacity: 0.55 });
+
+    if (bloom) {
       this.composer = new EffectComposer(this.renderer);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
       this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.55, 0.2));
@@ -411,7 +425,7 @@ export class Stage {
     this.flash[lane] = 1;
     this.beamLevel[lane] = 1;
     const color = new THREE.Color(JUDGE_COLOR[judge]).lerp(this.laneColors[lane], 0.35);
-    const count = judge === 'perfect' ? 30 : judge === 'great' ? 20 : 12;
+    const count = Math.ceil((judge === 'perfect' ? 30 : judge === 'great' ? 20 : 12) * (this.simple ? 0.35 : 1));
     this.burst(this.laneX(lane), 0.15, 0, color, count, judge === 'perfect' ? 1.25 : 1);
     const r = this.rings[this.ringCursor++ % MAX_RINGS];
     r.life = 1;
@@ -454,7 +468,7 @@ export class Stage {
     this.highwayMat.uniforms.uPulse.value = pulse;
     this.skyMat.uniforms.uPulse.value = pulse * (0.4 + this.energy);
     for (const m of this.rails) m.opacity = 0.35 + 0.35 * this.energy + pulse * 0.3;
-    for (const b of this.lightBeams) {
+    for (const b of this.simple ? [] : this.lightBeams) {
       const p = b.userData.phase as number;
       b.rotation.z = Math.sin(this.elapsed * 0.35 + p) * 0.45;
       b.rotation.x = Math.cos(this.elapsed * 0.27 + p) * 0.2 + 0.25;
@@ -547,7 +561,7 @@ export class Stage {
           body.position.set(x, 0.07, headZ);
           body.scale.set(holding ? 1.25 : 1, 1, length);
         }
-        if (holding && Math.random() < 0.5) this.holdSpark(n.lane);
+        if (holding && Math.random() < (this.simple ? 0.15 : 0.5)) this.holdSpark(n.lane);
       }
       if (headZ < -FAR || headZ > NEAR + 1) continue;
       const head = this.heads[h++];
@@ -581,6 +595,13 @@ export class Stage {
       const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
       for (const mat of mats) mat.dispose();
     });
+    if (this.simple) {
+      // Built but never added to the scene, so the traversal above misses them.
+      for (const obj of [this.stars, this.lightBeams[0]]) {
+        obj.geometry.dispose();
+        (obj.material as THREE.Material).dispose();
+      }
+    }
     this.composer?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();

@@ -32,6 +32,11 @@
     piano.setVolumes(settings.musicVol, settings.keysVol);
   });
 
+  // Simple graphics also drops the costly blurred-glass panels and looping animations in the menus.
+  $effect(() => {
+    document.documentElement.classList.toggle('lite', settings.effects === 'simple');
+  });
+
   function play() {
     piano.stopPreview(0.1);
     runId++;
@@ -67,7 +72,7 @@
 </script>
 
 {#if screen !== 'game'}
-  <MenuBackground hue={screen === 'title' ? 42 : song.hue} />
+  <MenuBackground hue={screen === 'title' ? 42 : song.hue} lite={settings.effects === 'simple'} />
 {/if}
 
 {#if screen === 'title'}

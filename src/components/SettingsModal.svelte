@@ -1,6 +1,12 @@
 <script lang="ts">
   import { fade, scale } from 'svelte/transition';
-  import { DEFAULT_SETTINGS, type Settings } from '../lib/storage.ts';
+  import { DEFAULT_SETTINGS, type Quality, type Settings } from '../lib/storage.ts';
+
+  const QUALITIES: { value: Quality; label: string; help: string }[] = [
+    { value: 'high', label: 'High', help: 'Full stage with bloom and glow. Needs a decent graphics card.' },
+    { value: 'low', label: 'Medium', help: 'Full stage without bloom.' },
+    { value: 'simple', label: 'Simple', help: 'Plain, flat stage with lighter effects and menus. For older or low-end PCs; use it if the game stutters.' },
+  ];
 
   let { settings = $bindable(), onclose }: { settings: Settings; onclose: () => void } = $props();
 
@@ -37,11 +43,19 @@
       <input type="range" min="0" max="1" step="0.05" bind:value={settings.keysVol} />
     </label>
 
+    <div class="row">
+      <span class="name">Graphics</span>
+      <div class="seg" role="radiogroup" aria-label="Graphics">
+        {#each QUALITIES as q (q.value)}
+          <button role="radio" aria-checked={settings.effects === q.value} class:on={settings.effects === q.value} onclick={() => (settings.effects = q.value)}>
+            {q.label}
+          </button>
+        {/each}
+      </div>
+      <span class="help">{QUALITIES.find((q) => q.value === settings.effects)?.help}</span>
+    </div>
+
     <div class="toggles">
-      <label class="toggle">
-        <input type="checkbox" checked={settings.effects === 'high'} onchange={(e) => (settings.effects = e.currentTarget.checked ? 'high' : 'low')} />
-        <span>Bloom &amp; glow effects</span>
-      </label>
       <label class="toggle">
         <input type="checkbox" bind:checked={settings.showPiano} />
         <span>Show piano keyboard</span>
@@ -79,6 +93,32 @@
     font-size: 0.78rem;
     color: var(--muted);
     line-height: 1.45;
+  }
+
+  .seg {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .seg button {
+    flex: 1;
+    padding: 7px 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .seg button.on {
+    background: var(--accent);
+    color: #111;
+    font-weight: 600;
   }
 
   .toggles {

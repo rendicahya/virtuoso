@@ -83,7 +83,7 @@
   }
 
   onMount(() => {
-    stage = new Stage(host, { lanes: chart.lanes, hue: song.hue, bloom: settings.effects === 'high', bpm: data.bpm, bars: data.bars });
+    stage = new Stage(host, { lanes: chart.lanes, hue: song.hue, quality: settings.effects, bpm: data.bpm, bars: data.bars });
     stage.setNotes([]);
     stage.onLayout = updateLayout;
     updateLayout();
