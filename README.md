@@ -28,43 +28,37 @@ Virtuoso is a PWA: install it from the browser ("Install app" / "Add to Home Scr
 
 | # | Song | Composer | Levels (E/N/H) |
 |---|---|---|---|
-| 1 | Moonlight Promise | Virtuoso Original | 2 / 3 / 4 |
-| 2 | Paper Hearts | Virtuoso Original | 2 / 3 / 4 |
-| 3 | Until the Last Rain | Virtuoso Original | 2 / 3 / 4 |
-| 4 | Laskar Pelangi | Nidji | 2 / 3 / 5 |
-| 5 | Menghitung Hari | Krisdayanti | 2 / 3 / 5 |
-| 6 | Tercipta Untukku | Ungu | 3 / 3 / 6 |
-| 7 | Cinta Ini Membunuhku | D'Masiv | 3 / 4 / 5 |
-| 8 | Dan… | Sheila on 7 | 3 / 4 / 5 |
-| 9 | Januari | Glenn Fredly | 2 / 4 / 5 |
-| 10 | Kasih Tak Sampai | Padi | 2 / 4 / 5 |
-| 11 | Kau Masih Kekasihku | Naff | 2 / 4 / 5 |
-| 12 | Kisah Cintaku | Chrisye | 3 / 4 / 5 |
-| 13 | Manusia Bodoh | ADA Band | 2 / 4 / 5 |
-| 14 | Puisi | Jikustik | 2 / 4 / 5 |
-| 15 | Pupus | Dewa 19 | 2 / 4 / 5 |
-| 16 | Rahasia Hati | Element | 2 / 4 / 5 |
-| 17 | Terlalu Cinta | Rossa | 2 / 4 / 5 |
-| 18 | Golden Hour | Virtuoso Original | 3 / 4 / 6 |
-| 19 | Kenangan Terindah | Samsons | 3 / 4 / 6 |
-| 20 | Matahariku | Agnes Monica | 3 / 4 / 6 |
-| 21 | Mungkin Nanti | Peterpan | 2 / 4 / 6 |
-| 22 | Sephia | Sheila on 7 | 2 / 4 / 6 |
-| 23 | Terima Kasih Cinta | Afgan | 2 / 4 / 6 |
-| 24 | Cinta Terakhir | Ari Lasso | 2 / 4 / 7 |
-| 25 | Sempurna | Andra and the Backbone | 2 / 4 / 7 |
-| 26 | Terlalu Manis | Slank | 3 / 4 / 7 |
-| 27 | City Lights '85 | Virtuoso Original | 3 / 5 / 6 |
-| 28 | Hapus Aku | Nidji | 3 / 5 / 6 |
-| 29 | Sandaran Hati | Letto | 2 / 5 / 6 |
-| 30 | 11 Januari | GIGI | 3 / 5 / 6 |
-| 31 | Ada Apa Denganmu | Peterpan | 3 / 5 / 7 |
-| 32 | Apa Artinya Cinta | Melly Goeslaw & Ari Lasso | 2 / 5 / 7 |
-| 33 | Kangen | Dewa 19 | 3 / 5 / 7 |
-| 34 | Teman Tapi Mesra | Ratu | 3 / 5 / 7 |
-| 35 | Ruang Rindu | Letto | 2 / 5 / 8 |
-| 36 | Jujur | Radja | 2 / 6 / 7 |
-| 37 | Neon Skyline | Virtuoso Original | 3 / 7 / 12 |
+| 1 | Laskar Pelangi | Nidji | 2 / 3 / 5 |
+| 2 | Menghitung Hari | Krisdayanti | 2 / 3 / 5 |
+| 3 | Tercipta Untukku | Ungu | 3 / 3 / 6 |
+| 4 | Cinta Ini Membunuhku | D'Masiv | 3 / 4 / 5 |
+| 5 | Dan… | Sheila on 7 | 3 / 4 / 5 |
+| 6 | Januari | Glenn Fredly | 2 / 4 / 5 |
+| 7 | Kasih Tak Sampai | Padi | 2 / 4 / 5 |
+| 8 | Kau Masih Kekasihku | Naff | 2 / 4 / 5 |
+| 9 | Kisah Cintaku | Chrisye | 3 / 4 / 5 |
+| 10 | Manusia Bodoh | ADA Band | 2 / 4 / 5 |
+| 11 | Puisi | Jikustik | 2 / 4 / 5 |
+| 12 | Pupus | Dewa 19 | 2 / 4 / 5 |
+| 13 | Rahasia Hati | Element | 2 / 4 / 5 |
+| 14 | Terlalu Cinta | Rossa | 2 / 4 / 5 |
+| 15 | Kenangan Terindah | Samsons | 3 / 4 / 6 |
+| 16 | Matahariku | Agnes Monica | 3 / 4 / 6 |
+| 17 | Mungkin Nanti | Peterpan | 2 / 4 / 6 |
+| 18 | Sephia | Sheila on 7 | 2 / 4 / 6 |
+| 19 | Terima Kasih Cinta | Afgan | 2 / 4 / 6 |
+| 20 | Cinta Terakhir | Ari Lasso | 2 / 4 / 7 |
+| 21 | Sempurna | Andra and the Backbone | 2 / 4 / 7 |
+| 22 | Terlalu Manis | Slank | 3 / 4 / 7 |
+| 23 | Hapus Aku | Nidji | 3 / 5 / 6 |
+| 24 | Sandaran Hati | Letto | 2 / 5 / 6 |
+| 25 | 11 Januari | GIGI | 3 / 5 / 6 |
+| 26 | Ada Apa Denganmu | Peterpan | 3 / 5 / 7 |
+| 27 | Apa Artinya Cinta | Melly Goeslaw & Ari Lasso | 2 / 5 / 7 |
+| 28 | Kangen | Dewa 19 | 3 / 5 / 7 |
+| 29 | Teman Tapi Mesra | Ratu | 3 / 5 / 7 |
+| 30 | Ruang Rindu | Letto | 2 / 5 / 8 |
+| 31 | Jujur | Radja | 2 / 6 / 7 |
 
 ### Adding your own songs
 
@@ -86,4 +80,3 @@ seq('E5:1 D#5 E5 B4 D5 C5 | A4:2 r:1 C4:1 E4 A4 |', { unit: 0.25, bar: 1.5 })
 
 - Piano samples: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, CC-BY 3.0, via [Tone.js](https://github.com/Tonejs/audio).
 - The Indonesian pop songs are converted from band MIDI arrangements in `scripts/midi/`. The songs' rights belong to their writers and publishers.
-- "Moonlight Promise", "Paper Hearts", "Until the Last Rain", "Golden Hour", "City Lights '85" and "Neon Skyline" are original compositions for this project.
