@@ -1,4 +1,4 @@
-// Converts the public-domain / CC MIDI sources in scripts/midi/ into compact song data.
+// Converts the MIDI sources in scripts/midi/ into compact song data.
 // Run with: node scripts/midi-to-song.mjs
 import fs from 'node:fs';
 import tonejsMidi from '@tonejs/midi';
@@ -19,23 +19,7 @@ const { Midi } = tonejsMidi;
  */
 const SONGS = [
   { id: 'entertainer', file: 'entertainer.mid', melodyTrack: 0, melody: 'all', play: [[0, 168]] },
-  { id: 'rondoAllaTurca', file: 'turca.mid', melodyTrack: 0, melody: 'all' },
-  { id: 'gymnopedie', file: 'gymnopedie.mid', melodyTrack: 0, melody: 'gap' },
-  { id: 'nocturneOp9No2', file: 'nocturne.mid', melodyTrack: 0, melody: 'all' },
-  { id: 'clairDeLune', file: 'clairdelune.mid', melodyTrack: 0, melody: 'all' },
-  // Triplet accompaniment shares the right hand with the melody.
-  { id: 'moonlightSonata', file: 'moonlight1.mid', melodyTrack: 0, melody: 'all', skip: (n) => Math.abs(n.beats - 1 / 3) < 0.02 },
-  // Sixteenth-note inner voice shares the right hand with the melody.
-  { id: 'pathetique', file: 'pathetique2.mid', melodyTrack: 0, melody: 'skyline', skip: (n) => n.beats < 0.3 && n.midi < 63 },
-  { id: 'preludeInC', file: 'preludeC.mid', melodyTrack: 1, melody: 'all' },
-  { id: 'minuetInG', file: 'minuetG.mid', melodyTrack: 0, melody: 'all', play: [[0, 48], [0, 48], [48, 96], [48, 96]] },
-  { id: 'traumerei', file: 'traumerei.mid', melodyTrack: 0, melody: 'skyline' },
-  { id: 'preludeEMinor', file: 'prelude28-4.mid', melodyTrack: 0, melody: 'all', skip: (n) => n.beat === 0 },
-  { id: 'minuteWaltz', file: 'minutewaltz.mid', melodyTrack: 0, melody: 'all' },
   { id: 'mapleLeafRag', file: 'mapleleaf.mid', melodyTrack: 0, melody: 'all', play: [[0, 160.25]] },
-  { id: 'sonataK545', file: 'k545.mid', melodyTrack: 0, melody: 'all' },
-  { id: 'brahmsLullaby', file: 'lullaby.mid', melodyTrack: 0, melody: 'all', play: [[0, 48], [0, 48]] },
-  { id: 'mountainKing', file: 'mountainking.mid', melodyTrack: 0, melody: 'all', timing: 'seconds', bpm: 138 },
   // Band arrangement: piano (0), bass (1), vocal line (3), bridge e-piano (17); drums, pads and strings left out.
   {
     id: 'apaArtinyaCinta',
